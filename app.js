@@ -836,7 +836,7 @@ function accountBar() {
     </select>${state.data.savings_accounts.length ? `<p class="wealth">Patrimoine total : <b>${euro(wealth())}</b></p>` : ''}`;
 }
 
-function eventRow(e) {
+function eventRow(e, planned = false) {
   const r = e.row;
   let when = frDate(e.due);
   if (r.id < 0) {
@@ -844,12 +844,13 @@ function eventRow(e) {
     if (r.override !== null && r.override !== undefined) when += ' (modifié ce mois)';
   }
   if (noteKeys().has(`${r.id}|${e.due}`)) when += ' · note';
+  if (planned) when += ' · prévu';
   const plus = r.kind === 'Revenu';
   return `<button type="button" class="row" data-item="${r.id}" data-due="${e.due}">
       ${catIcon(r.category)}
       <span class="body"><span class="title">${esc(r.title)}</span>
         <span class="sub">${esc(when)} · ${esc(r.category)}</span></span>
-      <span class="amount ${plus ? 'plus' : 'minus'}">${plus ? '+' : '−'}${euro(e.amount)}</span>
+      <span class="amount ${planned ? 'planned' : plus ? 'plus' : 'minus'}">${plus ? '+' : '−'}${euro(e.amount)}</span>
     </button>`;
 }
 
@@ -863,6 +864,8 @@ function renderDashboard() {
   const hint = periodHint();
   const today = todayIso();
   // Seulement ce qui a déjà eu lieu, les 10 plus récentes (le détail est dans Transactions).
+  // D'abord ce qui est prévu d'ici la fin du mois (virements compris), puis les 10 dernières passées.
+  const planned = events.filter((e) => e.due > today).reverse();
   const done = events.filter((e) => e.due <= today).slice(0, 10);
   // Les chiffres du mois se lisent comme un calcul : revenus − dépenses (payées, à venir) = bilan
   // (même disposition que month_card sur PC).
@@ -891,8 +894,10 @@ function renderDashboard() {
       ${scale > 0 ? `<div class="mbar"><i style="width:${pct(paid)}"></i><i class="soon" style="width:${pct(upcoming)}"></i></div>` : ''}
       <div class="mline total"><span>Bilan du mois</span><b class="${result > 0 ? 'plus' : result < 0 ? 'minus' : ''}">${signedText(result, result > 0 ? '+' : '−')}</b></div>
     </div>
-    <h2>Dernières opérations</h2>
-    <div class="list">${done.map(eventRow).join('') || '<p class="empty">Aucune opération passée ce mois-ci.</p>'}</div>
+    <h2>Opérations du mois</h2>
+    ${planned.length ? `<p class="list-label">Prévu</p><div class="list">${planned.map((e) => eventRow(e, true)).join('')}</div>` : ''}
+    ${planned.length && done.length ? '<p class="list-label">Déjà passé</p>' : ''}
+    ${done.length ? `<div class="list">${done.map((e) => eventRow(e)).join('')}</div>` : planned.length ? '' : '<p class="empty">Aucune opération ce mois-ci.</p>'}
     ${done.length ? '<p class="note">Toutes les opérations du mois : onglet Transactions.</p>' : ''}`;
 }
 
