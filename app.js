@@ -279,6 +279,13 @@ function forAccount(events, account) {
   return kept;
 }
 
+/** Date qui compte pour le budget du mois : un salaire reçu le 28 ou après finance le mois suivant
+    (= budget_date de kompte.py). La liste et le solde gardent la vraie date. */
+function budgetDate(row, due) {
+  if (row.kind === 'Revenu' && String(row.title).toLowerCase().startsWith('salaire') && +due.slice(8, 10) >= 28) return nextMonth(due.slice(0, 7)) + '-01';
+  return due;
+}
+
 function summary(ym, account = state.account) {
   const [start, end] = periodBounds(ym, monthStart(account));
   const events = occurrences(start, end, account);
@@ -286,8 +293,11 @@ function summary(ym, account = state.account) {
   // Un virement entre mes comptes n'est ni un revenu ni une dépense.
   const ids = transferIds();
   let income = 0, out = 0, paid = 0, transfers = 0;
-  for (const e of events) {
-    if (ids.has(e.row.id)) { transfers += signed(e); continue; }
+  for (const e of events) if (ids.has(e.row.id)) transfers += signed(e);
+  for (const e of occurrences(addDays(start, -4), end, account)) {
+    if (ids.has(e.row.id)) continue;
+    const counted = budgetDate(e.row, e.due);
+    if (counted < start || counted >= end) continue;
     if (e.row.kind === 'Revenu') income += e.amount;
     else { out += e.amount; if (e.due <= today) paid += e.amount; }
   }
@@ -905,7 +915,11 @@ function upcomingSheet() {
 /** Toutes les opérations du mois choisi (année puis mois, chacun avec ses flèches). Lecture seule. */
 function renderTransactions() {
   const ym = state.selected;
-  let { income, out, events } = summary(ym);
+  const { events } = summary(ym);
+  // La liste suit les vraies dates : ses totaux aussi (virements entre comptes à part).
+  const moved = transferIds();
+  let income = events.filter((e) => e.row.kind === 'Revenu' && !moved.has(e.row.id)).reduce((s, e) => s + e.amount, 0);
+  let out = events.filter((e) => e.row.kind === 'Dépense' && !moved.has(e.row.id)).reduce((s, e) => s + e.amount, 0);
   const names = categories().map((c) => c.name);
   const chosen = names.includes(state.category) ? state.category : '';
   const needle = state.query.toLowerCase();
