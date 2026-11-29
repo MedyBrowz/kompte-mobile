@@ -188,6 +188,8 @@ label.field { display: block; color: var(--muted); font-size: 13px; margin: 12px
 .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
 
 .account-select { margin: 0 0 12px; padding: 9px 12px; font-size: 14px; font-weight: 700; }
+.wealth { color: var(--muted); font-size: 12px; margin: -6px 0 12px 4px; }
+.wealth b { color: var(--text); }
 .filter { padding: 10px 12px; font-size: 14px; margin-top: 10px; }
 .filter + .search { margin-top: 8px; }
 .period { text-align: center; color: var(--muted); font-size: 12px; margin: -6px 0 10px; }

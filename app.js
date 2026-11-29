@@ -833,7 +833,7 @@ function accountBar() {
   const option = (value, name) => `<option value="${value}" ${String(state.account ?? '') === String(value) ? 'selected' : ''}>${esc(name)}</option>`;
   return `<select class="input account-select" id="account" aria-label="Compte affiché">
       ${option('', mainAccount().name)}${sortedAccounts().map((a) => option(a.id, a.name)).join('')}
-    </select>`;
+    </select>${state.data.savings_accounts.length ? `<p class="wealth">Patrimoine total : <b>${euro(wealth())}</b></p>` : ''}`;
 }
 
 function eventRow(e) {
@@ -857,7 +857,7 @@ function renderDashboard() {
   const balance = getBalance();
   const ref = balanceReference();
   const ym = state.selected;
-  const { income, out, paid, events, transfers } = summary(ym);
+  const { income, out, paid, events } = summary(ym);
   const isToday = ym === currentMonth();
   const projected = projectedMonthEnd(ym, balance);
   const hint = periodHint();
@@ -876,7 +876,6 @@ function renderDashboard() {
       <strong>${balance === null ? '— €' : euro(balance)}</strong>
       ${projected === null ? '' : `<em class="projected">Prévu fin ${MONTHS[+ym.slice(5, 7) - 1]} : <b${projected < 0 ? ' class="neg"' : ''}>${euro(projected)}</b></em>`}
       ${state.account === MAIN_ACCOUNT && !ref ? '<span>Touche ici pour saisir ton solde bancaire actuel</span>' : ''}
-      ${state.account === MAIN_ACCOUNT && state.data.savings_accounts.length ? `<em class="projected">Patrimoine total : <b>${euro(wealth())}</b></em>` : ''}
     </button>
     <div class="monthbar">
       <button type="button" class="icon-btn" data-month="-1" aria-label="Mois précédent">‹</button>
@@ -891,7 +890,6 @@ function renderDashboard() {
       <button type="button" class="mline" id="upcoming"><span>Dépenses à venir ›</span><b>${signedText(upcoming, '−')}</b></button>
       ${scale > 0 ? `<div class="mbar"><i style="width:${pct(paid)}"></i><i class="soon" style="width:${pct(upcoming)}"></i></div>` : ''}
       <div class="mline total"><span>Bilan du mois</span><b class="${result > 0 ? 'plus' : result < 0 ? 'minus' : ''}">${signedText(result, result > 0 ? '+' : '−')}</b></div>
-      ${transfers ? `<div class="mline"><span>Virements entre mes comptes</span><b class="old">${gainText(transfers)}</b></div>` : ''}
     </div>
     <h2>Dernières opérations</h2>
     <div class="list">${done.map(eventRow).join('') || '<p class="empty">Aucune opération passée ce mois-ci.</p>'}</div>
