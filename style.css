@@ -190,6 +190,15 @@ label.field { display: block; color: var(--muted); font-size: 13px; margin: 12px
 .account-select { margin: 0 0 12px; padding: 9px 12px; font-size: 14px; font-weight: 700; }
 .wealth { color: var(--muted); font-size: 12px; margin: -6px 0 12px 4px; }
 .wealth b { color: var(--text); }
+.pockets-hero { display: flex; align-items: center; gap: 16px; cursor: default; }
+.pockets-hero strong { color: var(--text); font-size: 34px; }
+.pockets-hero .pocket-icon { width: 44px; height: 44px; color: var(--text); }
+.pockets { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 4px; }
+.pocket-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border: 0; border-radius: 14px;
+  padding: 16px; background: var(--card); color: var(--text); text-align: left; font: inherit; }
+.pocket-card .pocket-icon { width: 34px; height: 34px; color: var(--accent); margin-bottom: 4px; }
+.pocket-card .pname { color: var(--muted); font-size: 13px; font-weight: 700; }
+.pocket-card b { font-size: 20px; }
 .row.pocket { margin-left: 22px; padding-top: 8px; padding-bottom: 8px; }
 .list-label { color: var(--muted); font-size: 12px; font-weight: 700; margin: 10px 0 6px 2px; }
 .row .amount.planned { color: var(--muted); }

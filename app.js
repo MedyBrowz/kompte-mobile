@@ -820,20 +820,76 @@ function render() {
     state.account = MAIN_ACCOUNT; // compte supprimé depuis le PC
     state.selected = currentMonth();
   }
-  $('#fab').hidden = state.tab !== 'dashboard' || isInvestment(state.account); // Transactions : lecture seule
+  $('#fab').hidden = state.tab !== 'dashboard' || isInvestment(state.account) || !!pocketGroup(state.account); // Transactions : lecture seule
   if (state.tab === 'transactions') renderTransactions();
   else if (state.tab === 'fixed') renderFixed();
   else if (state.tab === 'notes') renderNotes();
   else if (state.tab === 'account') renderAccount();
   else if (isInvestment(state.account)) renderPortfolio();
+  else if (pocketGroup(state.account)) renderPockets();
   else renderDashboard();
 }
 
+/** Poches du groupe de ce compte (« Trade Republic · … ») : { group, cash, others }, ou null.
+ * Même règle que pocket_group (PC) : espèces = nom contenant « esp », puis ETF/MSCI d'abord. */
+function pocketGroup(accountId) {
+  if (accountId === MAIN_ACCOUNT) return null;
+  const row = state.data.savings_accounts.find((a) => a.id === accountId);
+  if (!row) return null;
+  const [group, part] = accountGroup(row.name);
+  if (!part) return null;
+  const members = state.data.savings_accounts.filter((a) => { const [g, p] = accountGroup(a.name); return g === group && p; })
+    .sort((a, b) => a.id - b.id);
+  const cash = members.find((a) => accountGroup(a.name)[1].toLowerCase().includes('esp')) || members[0];
+  const etf = (a) => (/ETF|MSCI/.test(a.name.toUpperCase()) ? 0 : 1);
+  const others = members.filter((a) => a.id !== cash.id).sort((a, b) => etf(a) - etf(b) || a.id - b.id);
+  return { group, cash, others };
+}
+
+function pocketIcon(name) {
+  const low = name.toLowerCase();
+  const icon = low.includes('esp') ? 'especes' : (low.includes('emerg') || low.includes('émerg')) ? 'emergents'
+    : (low.includes('world') || low.includes('monde')) ? 'monde' : (low.includes('nvidia') || low.includes('semi')) ? 'puce' : 'courbe';
+  return `<span class="cat pocket-icon" style="--c:currentColor;--i:url('icons/cat/poche-${icon}.png')"></span>`;
+}
+
 function accountBar() {
-  const option = (value, name) => `<option value="${value}" ${String(state.account ?? '') === String(value) ? 'selected' : ''}>${esc(name)}</option>`;
+  const shownAs = pocketGroup(state.account);
+  const current = shownAs ? shownAs.cash.id : state.account;
+  const option = (value, name) => `<option value="${value}" ${String(current ?? '') === String(value) ? 'selected' : ''}>${esc(name)}</option>`;
+  const seen = new Set();
+  const rows = sortedAccounts().map((a) => {
+    const pockets = pocketGroup(a.id);
+    if (!pockets) return option(a.id, a.name);
+    if (seen.has(pockets.group)) return '';
+    seen.add(pockets.group);
+    return option(pockets.cash.id, pockets.group);   // un groupe de poches = une seule entrée
+  }).join('');
   return `<select class="input account-select" id="account" aria-label="Compte affiché">
-      ${option('', mainAccount().name)}${sortedAccounts().map((a) => option(a.id, a.name)).join('')}
+      ${option('', mainAccount().name)}${rows}
     </select>${state.data.savings_accounts.length ? `<p class="wealth">Patrimoine total : <b>${euro(wealth())}</b></p>` : ''}`;
+}
+
+/** Compte en poches : espèces en haut, un cadre par poche ; toucher une poche = virement depuis les espèces. */
+function renderPockets() {
+  const { group, cash, others } = pocketGroup(state.account);
+  const cashName = accountGroup(cash.name)[1];
+  view.innerHTML = `
+    ${accountBar()}
+    <div class="hero pockets-hero">
+      ${pocketIcon(cashName)}
+      <span><small>${esc(cashName.toUpperCase())}</small><strong>${euro(accountBalance(cash.id))}</strong></span>
+    </div>
+    <div class="pockets">
+      ${others.map((a) => {
+    const name = accountGroup(a.name)[1];
+    return `<button type="button" class="pocket-card" data-pocket="${a.id}">
+          ${pocketIcon(name)}<span class="pname">${esc(name)}</span><b>${euro(accountBalance(a.id))}</b></button>`;
+  }).join('')}
+    </div>
+    <p class="note">Touche une poche pour y virer de l’argent depuis les ${esc(cashName.toLowerCase())}.</p>
+    <div class="actions"><button type="button" class="secondary" id="transfer" style="flex:1">Virement</button></div>`;
+  void group;
 }
 
 function eventRow(e, planned = false) {
@@ -1411,13 +1467,13 @@ function fixedNoteSheet(groupId, due) {
 
 /** Virement : une seule ligne, vue des deux côtés. Vers le compte principal, c'est un revenu
     du principal venant du compte source (= save_transfer de kompte.py). */
-function transferSheet(item = null, due = null) {
+function transferSheet(item = null, due = null, toAccount = undefined) {
   const accounts = sortedAccounts();
   if (!accounts.length) { toast('Ajoute d’abord un deuxième compte.'); return; }
   const linked = item ? state.data.savings_transfers.find((t) => t.item_id === item.id).account_id : null;
   const source = item ? (item.kind === 'Revenu' ? linked : item.account_id ?? null) : state.account;
   const target = item ? (item.kind === 'Revenu' ? MAIN_ACCOUNT : linked)
-    : (source === MAIN_ACCOUNT ? accounts[0].id : MAIN_ACCOUNT);
+    : toAccount !== undefined ? toAccount : (source === MAIN_ACCOUNT ? accounts[0].id : MAIN_ACCOUNT);
   const options = (selected) => [[MAIN_ACCOUNT, mainAccount().name], ...accounts.map((a) => [a.id, a.name])]
     .map(([id, name]) => `<option value="${id ?? ''}" ${id === selected ? 'selected' : ''}>${esc(name)}</option>`).join('');
   openSheet(`
@@ -1654,6 +1710,8 @@ document.addEventListener('click', async (event) => {
   if (held) { quoteSheet(instrumentOf(Number(held.dataset.instrument))); return; }
   if (t.closest('#add-account')) { accountSheet(); return; }
   if (t.closest('#transfer')) { transferSheet(); return; }
+  const pocket = t.closest('[data-pocket]');
+  if (pocket) { transferSheet(null, null, Number(pocket.dataset.pocket)); return; }
   if (t.closest('#upcoming')) { upcomingSheet(); return; }
   if (t.closest('#today')) { state.selected = currentMonth(); render(); return; }
   if (t.closest('#add-fixed')) { fixedSheet(); return; }
