@@ -1116,8 +1116,14 @@ function renderNotes() {
   }).join('') || '<p class="empty">Aucune note. Touche une transaction pour écrire un commentaire.</p>'}</div>`;
 }
 
+/** « Trade Republic · Espèces » -> ['Trade Republic', 'Espèces'] ; même règle que account_group (PC). */
+function accountGroup(name) {
+  const s = String(name), i = s.indexOf(' · ');
+  return i >= 0 && s.slice(i + 3).trim() ? [s.slice(0, i).trim(), s.slice(i + 3).trim()] : [s, ''];
+}
+
 function renderAccount() {
-  const line = (id, name, balance, day, detail = '') => `<button type="button" class="row" data-account="${id}">
+  const line = (id, name, balance, day, detail = '', cls = '') => `<button type="button" class="row ${cls}" data-account="${id}">
       <span class="body"><span class="title">${esc(name)}</span><span class="sub">${detail || `Le mois commence le ${day}`}</span></span>
       <span class="amount ${balance !== null && balance < 0 ? 'minus' : 'plus'}">${balance === null ? '—' : euro(balance)}</span>
     </button>`;
@@ -1131,11 +1137,29 @@ function renderAccount() {
     ${state.data.savings_accounts.length ? `<p class="note" style="font-size:15px">Patrimoine total : <b>${euro(wealth())}</b></p>` : ''}
     <div class="list" style="margin-top:12px">
       ${line('main', main.name, getBalance(MAIN_ACCOUNT), main.month_start)}
-      ${sortedAccounts().map((a) => {
-    if (!isInvestment(a.id)) return line(a.id, a.name, accountBalance(a.id), a.month_start);
-    const p = portfolio(a.id);
-    return line(a.id, a.name, p.total, a.month_start, `${esc(a.envelope || 'Investissement')} · cash ${euro(p.cash)} · titres ${euro(p.securities)}`);
-  }).join('')}
+      ${(() => {
+    // Poches « Groupe · Poche » regroupées sous leur total (comme accounts_page sur PC).
+    const groups = new Map();
+    for (const a of sortedAccounts()) {
+      const g = accountGroup(a.name)[0];
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(a);
+    }
+    const one = (a, pockets) => {
+      const name = pockets ? accountGroup(a.name)[1] : a.name, cls = pockets ? 'pocket' : '';
+      if (!isInvestment(a.id)) return line(a.id, name, accountBalance(a.id), a.month_start, pockets ? 'Poche' : '', cls);
+      const p = portfolio(a.id);
+      return line(a.id, name, p.total, a.month_start, `${esc(a.envelope || 'Investissement')} · cash ${euro(p.cash)} · titres ${euro(p.securities)}`, cls);
+    };
+    return [...groups].map(([g, members]) => {
+      const pockets = members.length > 1 || !!accountGroup(members[0].name)[1];
+      if (!pockets) return one(members[0], false);
+      const total = members.reduce((sum, a) => sum + accountTotal(a.id), 0);
+      return `<div class="row group-head"><span class="body"><span class="title">${esc(g)}</span>
+          <span class="sub">${members.length} poche${members.length > 1 ? 's' : ''} · virement pour passer de l'une à l'autre</span></span>
+          <span class="amount ${total < 0 ? 'minus' : 'plus'}">${euro(total)}</span></div>${members.map((a) => one(a, true)).join('')}`;
+    }).join('');
+  })()}
     </div>
     <h2>Connexion</h2>
     <p class="note" style="margin-top:0">Connecté avec ${esc(state.email)}.<br>

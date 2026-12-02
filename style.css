@@ -190,6 +190,7 @@ label.field { display: block; color: var(--muted); font-size: 13px; margin: 12px
 .account-select { margin: 0 0 12px; padding: 9px 12px; font-size: 14px; font-weight: 700; }
 .wealth { color: var(--muted); font-size: 12px; margin: -6px 0 12px 4px; }
 .wealth b { color: var(--text); }
+.row.pocket { margin-left: 22px; padding-top: 8px; padding-bottom: 8px; }
 .list-label { color: var(--muted); font-size: 12px; font-weight: 700; margin: 10px 0 6px 2px; }
 .row .amount.planned { color: var(--muted); }
 .filter { padding: 10px 12px; font-size: 14px; margin-top: 10px; }
