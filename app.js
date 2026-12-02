@@ -1465,7 +1465,7 @@ function accountSheet(account = null) {
     <label class="field" for="a-name">Nom du compte</label>
     <input class="input" id="a-name" autocomplete="off" value="${current ? esc(current.name) : ''}">
     ${isMain ? '' : `<label class="field" for="a-kind">Type de compte</label>
-    <select class="input" id="a-kind">${Object.entries(ACCOUNT_KINDS).map(([k, n]) => `<option value="${k}" ${k === (account ? account.kind : 'classique') ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <select class="input" id="a-kind">${Object.entries(ACCOUNT_KINDS).filter(([k]) => k !== 'investissement' || (account && account.kind === k)).map(([k, n]) => `<option value="${k}" ${k === (account ? account.kind : 'classique') ? 'selected' : ''}>${n}</option>`).join('')}</select>
     <div id="a-envelope-box"><label class="field" for="a-envelope">Enveloppe</label>
     <select class="input" id="a-envelope">${['PEA', 'CTO', BROKER, 'Autre'].map((n) => `<option ${account && account.envelope === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <label class="field" for="a-opening">Solde initial (€)</label>
