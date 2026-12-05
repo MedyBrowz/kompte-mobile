@@ -951,7 +951,14 @@ function renderDashboard() {
       <div class="mline total"><span>Bilan du mois</span><b class="${result > 0 ? 'plus' : result < 0 ? 'minus' : ''}">${signedText(result, result > 0 ? '+' : '−')}</b></div>
     </div>
     <h2>Opérations du mois</h2>
-    ${planned.length ? `<p class="list-label">Prévu</p><div class="list">${planned.map((e) => eventRow(e, true)).join('')}</div>` : ''}
+    ${planned.length ? (() => {
+    // Bandeau déroulant, fermé par défaut (comme sur PC) ; l'état est gardé tant que l'appli est ouverte.
+    const total = planned.reduce((sum, e) => sum + (e.row.kind === 'Revenu' ? e.amount : -e.amount), 0);
+    return `<details class="planned"${state.plannedOpen ? ' open' : ''}><summary>
+        <span>Prévu · ${planned.length} opération${planned.length > 1 ? 's' : ''}</span>
+        <b>${total > 0 ? '+' : total < 0 ? '−' : ''}${euro(Math.abs(total))}</b></summary>
+        <div class="list">${planned.map((e) => eventRow(e, true)).join('')}</div></details>`;
+  })() : ''}
     ${planned.length && done.length ? '<p class="list-label">Déjà passé</p>' : ''}
     ${done.length ? `<div class="list">${done.map((e) => eventRow(e)).join('')}</div>` : planned.length ? '' : '<p class="empty">Aucune opération ce mois-ci.</p>'}
     ${done.length ? '<p class="note">Toutes les opérations du mois : onglet Transactions.</p>' : ''}`;
@@ -1749,6 +1756,10 @@ document.addEventListener('click', async (event) => {
     accountSheet(id === 'main' ? 'main' : state.data.savings_accounts.find((a) => a.id === Number(id)));
   }
 });
+
+document.addEventListener('toggle', (event) => {
+  if (event.target.classList && event.target.classList.contains('planned')) state.plannedOpen = event.target.open;
+}, true);
 
 document.addEventListener('change', (event) => {
   if (event.target.id === 'account') {

@@ -200,6 +200,15 @@ label.field { display: block; color: var(--muted); font-size: 13px; margin: 12px
 .pocket-card .pname { color: var(--muted); font-size: 13px; font-weight: 700; }
 .pocket-card b { font-size: 20px; }
 .row.pocket { margin-left: 22px; padding-top: 8px; padding-bottom: 8px; }
+.planned { margin: 0 0 6px; }
+.planned summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; padding: 13px 14px;
+  border-radius: 12px; background: var(--card); font-weight: 700; }
+.planned summary::-webkit-details-marker { display: none; }
+.planned summary::before { content: '▸'; color: var(--muted); }
+.planned[open] summary::before { content: '▾'; }
+.planned summary span { flex: 1; }
+.planned summary b { color: var(--muted); }
+.planned .list { margin-top: 6px; }
 .list-label { color: var(--muted); font-size: 12px; font-weight: 700; margin: 10px 0 6px 2px; }
 .row .amount.planned { color: var(--muted); }
 .filter { padding: 10px 12px; font-size: 14px; margin-top: 10px; }
