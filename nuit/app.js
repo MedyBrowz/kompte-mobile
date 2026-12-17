@@ -1224,6 +1224,11 @@ function renderAccount() {
     }).join('');
   })()}
     </div>
+    <h2>Fond du logo</h2>
+    <div class="logos">
+      ${['blanc', 'noir'].map((f) => `<button type="button" data-logo="${f}" class="${f === logoFond() ? 'on' : ''}" aria-pressed="${f === logoFond()}"><img src="icons/logo-${f}.png" alt="">${f === 'noir' ? 'Noir' : 'Blanc'}</button>`).join('')}
+    </div>
+    <p class="note">L'icône de l'écran d'accueil prend ce fond au moment où tu l'ajoutes : pour la changer ensuite, supprime-la puis ajoute-la de nouveau.</p>
     <h2>Connexion</h2>
     <p class="note" style="margin-top:0">Connecté avec ${esc(state.email)}.<br>
       Les modifications faites ici apparaissent sur le PC en quelques secondes, et inversement.</p>
@@ -1233,6 +1238,19 @@ function renderAccount() {
       <button type="button" class="secondary" id="password-change">Changer le mot de passe</button>
       <button type="button" class="secondary" id="logout">Se déconnecter</button>
     </div>`;
+}
+
+// Fond du logo : blanc par défaut, retenu sur ce téléphone seulement.
+function logoFond() {
+  try { return localStorage.getItem('kompte-logo') === 'noir' ? 'noir' : 'blanc'; } catch (e) { return 'blanc'; }
+}
+
+function applyLogo() {
+  const f = logoFond();
+  $('#logo').src = `icons/logo-${f}.png`;
+  $('#icone').href = `icons/app-${f}-192.png`;
+  $('#icone-apple').href = `icons/app-${f}-192.png`;
+  $('#manifeste').href = f === 'noir' ? 'manifest-noir.webmanifest' : 'manifest.webmanifest';
 }
 
 function renderLogin(message = '') {
@@ -1722,6 +1740,12 @@ document.addEventListener('click', async (event) => {
   if (t.closest('#upcoming')) { upcomingSheet(); return; }
   if (t.closest('#today')) { state.selected = currentMonth(); render(); return; }
   if (t.closest('#add-fixed')) { fixedSheet(); return; }
+  const logo = t.closest('[data-logo]');
+  if (logo) {
+    try { localStorage.setItem('kompte-logo', logo.dataset.logo); } catch (e) { /* stockage indisponible */ }
+    applyLogo(); render();
+    return;
+  }
   if (t.closest('#password-change')) { passwordSheet(); return; }
   if (t.closest('#logout')) {
     if (!confirm('Se déconnecter de Kompte sur ce téléphone ?')) return;
@@ -1818,6 +1842,7 @@ function startApp(session) {
 }
 
 async function boot() {
+  applyLogo();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const { data } = await sb.auth.getSession();
   if (!data.session) { renderLogin(); return; }
