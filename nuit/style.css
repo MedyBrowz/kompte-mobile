@@ -13,7 +13,7 @@
   --text: #f6f6f8;
   --muted: #a09fa8;
   --accent: #bcbbff;
-  --iris: linear-gradient(90deg, #83d6fa 0%, #b5a2fc 40%, #f4aecf 70%, #f49963 100%);
+  --iris: linear-gradient(90deg, #83d6fa, #b5a2fc);
   --green: #76d6ad;
   --red: #e86565;
   --orange: #e6b860;
@@ -60,8 +60,8 @@ h2 { font-size: 19px; font-weight: 600; letter-spacing: -.4px; margin: 26px 0 12
 .hero {
   position: relative; display: block; width: 100%; min-height: 136px; text-align: left;
   border: 0; border-radius: 18px; padding: 24px 20px; cursor: pointer;
-  background: linear-gradient(90deg, #06050c 8%, rgba(6, 5, 12, .72) 48%, rgba(6, 5, 12, 0) 72%),
-    url('images/bandeau.webp') right center / auto 112% no-repeat #06050c;
+  background: linear-gradient(90deg, #06050c 8%, rgba(6, 5, 12, .8) 58%, rgba(6, 5, 12, 0) 82%),
+    url('images/bandeau-bleu.png') right center / auto 112% no-repeat #06050c;
 }
 .hero small { color: #c1c1ca; font-size: 14px; }
 .hero strong { display: block; color: var(--text); font-size: 36px; line-height: 1.15; letter-spacing: -1.5px; margin: 4px 0 6px; white-space: nowrap; }

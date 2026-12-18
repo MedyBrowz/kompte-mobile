@@ -43,7 +43,8 @@ main { padding: 4px 16px 72px; max-width: 640px; margin: 0 auto; } /* 72 px : le
 h2 { font-size: 18px; margin: 22px 0 10px; }
 
 .hero {
-  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  background: linear-gradient(90deg, #06050c 8%, rgba(6, 5, 12, .8) 58%, transparent 82%),
+    url('nuit/images/bandeau-bleu.png') right center / auto 112% no-repeat #06050c; border: 1px solid var(--border); border-radius: 16px;
   padding: 18px 20px; width: 100%; text-align: left; display: block;
 }
 .hero small { color: var(--muted); font-weight: 700; font-size: 11px; letter-spacing: .6px; }
@@ -67,7 +68,7 @@ h2 { font-size: 18px; margin: 22px 0 10px; }
 .mline.gap { margin-top: 6px; }
 button.mline:active span { color: var(--accent); }
 .mbar { display: flex; height: 8px; background: var(--input); border-radius: 4px; overflow: hidden; margin: 8px 0 2px; }
-.mbar i { background: var(--text); }
+.mbar i { background: linear-gradient(90deg, #83d6fa, #b5a2fc); }
 .mbar i.soon { background: var(--muted); }
 .mline.total { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 10px; }
 .mline.total span { color: var(--text); font-weight: 700; font-size: 16px; }
