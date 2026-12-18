@@ -2,8 +2,8 @@
 // en arrière-plan. Les données, elles, viennent toujours de Supabase.
 // « Nuit irisée » : version à part, dans son propre dossier. Même site que l'ancienne : ne vider que ses propres caches.
 const PREFIXE = 'kompte-nuit-';
-const CACHE = PREFIXE + 'v2';
-const SHELL = ['./', 'index.html', 'style.css?v=2', 'app.js?v=2', 'manifest.webmanifest', 'manifest-noir.webmanifest',
+const CACHE = PREFIXE + 'v3';
+const SHELL = ['./', 'index.html', 'style.css?v=3', 'app.js?v=3', 'manifest.webmanifest', 'manifest-noir.webmanifest',
   'icons/app-blanc-192.png', 'icons/app-noir-192.png', 'icons/logo-blanc.png', 'icons/logo-noir.png',
   'polices/Inter-Regular.ttf', 'polices/Inter-SemiBold.ttf', 'images/bandeau.webp', 'images/ondes.svg',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];

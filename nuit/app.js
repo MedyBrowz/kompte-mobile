@@ -1240,9 +1240,9 @@ function renderAccount() {
     </div>`;
 }
 
-// Fond du logo : blanc par défaut, retenu sur ce téléphone seulement.
+// Fond du logo : noir par défaut, retenu sur ce téléphone seulement.
 function logoFond() {
-  try { return localStorage.getItem('kompte-logo') === 'noir' ? 'noir' : 'blanc'; } catch (e) { return 'blanc'; }
+  try { return localStorage.getItem('kompte-logo') === 'blanc' ? 'blanc' : 'noir'; } catch (e) { return 'noir'; }
 }
 
 function applyLogo() {
